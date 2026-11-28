@@ -233,6 +233,11 @@ function confirmarQuitar(nombre, detalle){
 // Si se acepta, el clic se repite con btn._confirmado puesto (los que ya usaban confirm() lo miran).
 var CONFIRMAR_ACCIONES = {
   "del-custom-buff": ["este buffo"],
+  "del-custom-skill": function(btn){
+    var ch = (typeof activeChar === "function") ? activeChar() : null;
+    var sk = ch && (ch.customSkills || []).find(function(x){ return x.id === btn.getAttribute("data-id"); });
+    return { titulo: "¿Borrar la habilidad «" + (sk && sk.name || "esta habilidad") + "»?", texto: "Se pierde también su progreso.", boton: "Borrar" };
+  },
   "del-stone": ["esta piedra", "Se pierden su progreso y sus notas de investigación."],
   "del-summon-trait": ["este rasgo"],
   "del-summon-learned": ["esto que ha aprendido"],
