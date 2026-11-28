@@ -432,7 +432,7 @@ function tplHabilidades(c){
         }
         
         var attrLbl = ATTR_LABELS[cs.attr] ? ATTR_LABELS[cs.attr].slice(0,3) : "Gen";
-        html += '<div class="skill-row"><span>'+esc(cs.name)+' <small style="color:var(--ink-faint);">('+attrLbl+')</small></span>'+
+        html += '<div class="skill-row"><span>'+esc(cs.name)+' '+(canEdit ? customAttrSelectHtml(cs, canEdit, 'skill-excel-hybrid-select')+customSkillDelHtml(cs, canEdit) : '<small style="color:var(--ink-faint);">('+attrLbl+')</small>')+'</span>'+
           '<span class="skill-base">'+getEffectiveAttr(cs.attr,c)+'</span>'+
           '<span class="skill-bonus-ctrl">'+
             (isGM() ? gmCustomTools : (
@@ -627,6 +627,15 @@ function skillRowExcelHtml(s, c, unlocked, canEdit){
   '</div>';
 }
 
+function customAttrSelectHtml(cs, canEdit, cls){
+  return '<select class="'+cls+'" data-bind="customSkills.'+cs.id+'.attr" aria-label="Atributo de '+esc(cs.name)+'">'+
+    ATTRS.map(function(o){return '<option value="'+o+'"'+(o===cs.attr?' selected':'')+'>'+ATTR_LABELS[o].slice(0,3).toUpperCase()+'</option>';}).join('')+
+    '</select>';
+}
+function customSkillDelHtml(cs, canEdit){
+  return canEdit ? '<button class="row-del skill-custom-del" style="min-width:44px;min-height:44px;" data-action="del-custom-skill" data-id="'+cs.id+'" aria-label="Borrar '+esc(cs.name)+'">'+iconoUI("cerrar")+'</button>' : '';
+}
+
 function customSkillRowExcelHtml(cs, c, unlocked, canEdit){
   var bonusVal = num(cs.bonus, 0);
   if(!c.skillProgress) c.skillProgress = {};
@@ -653,13 +662,13 @@ function customSkillRowExcelHtml(cs, c, unlocked, canEdit){
   }
 
   var shortA = ATTR_LABELS[cs.attr] ? ATTR_LABELS[cs.attr].slice(0,3).toUpperCase() : (cs.attr ? cs.attr.slice(0,3).toUpperCase() : "GEN");
-  var attrCol = '<span class="skill-attr-tag attr-'+(cs.attr||'custom')+'" title="'+(ATTR_LABELS[cs.attr]||cs.attr)+'">'+shortA+'</span>';
+  var attrCol = canEdit ? customAttrSelectHtml(cs, canEdit, 'skill-excel-hybrid-select') : '<span class="skill-attr-tag attr-'+(cs.attr||'custom')+'" title="'+(ATTR_LABELS[cs.attr]||cs.attr)+'">'+shortA+'</span>';
   var baseVal = (c && c.attrs) ? getEffectiveAttr(cs.attr, c) : 0;
 
   return '<div class="skills-orig-row skills-excel-row" data-skill-id="'+cs.id+'">'+
     '<div class="skills-orig-info">'+
       '<span class="skills-orig-name" title="'+esc(cs.name)+'">'+esc(cs.name)+'<small class="custom-skill-badge">Pers.</small></span>'+
-      '<div class="skills-orig-attr-badge">'+attrCol+'</div>'+
+      '<div class="skills-orig-attr-badge">'+attrCol+customSkillDelHtml(cs, canEdit)+'</div>'+
     '</div>'+
     '<div class="skills-orig-data">'+
       '<div class="skills-orig-stat-item"><span class="skills-orig-stat-lbl">Base</span><span class="skills-orig-base" title="Base: '+baseVal+'">'+baseVal+'</span></div>'+

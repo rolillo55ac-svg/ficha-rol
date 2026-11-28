@@ -1,6 +1,6 @@
 {
-  "version": "1.4.140.0",
-  "build": "2026.11.11.2",
-  "updatedAt": "2026-11-11T23:30:00Z",
-  "changelog": "El máster puede cambiar la vida máxima y el maná máximo de cualquier ficha (jugador o PNJ) desde Estadísticas de Combate, con aviso y confirmación. Las subidas de nivel siguen sumando sobre ese valor."
+  "version": "1.4.141.0",
+  "build": "2026.11.28.1",
+  "updatedAt": "2026-11-28T12:00:00Z",
+  "changelog": "Las habilidades personalizadas se crean con un formulario (nombre y atributo), se les puede cambiar el atributo y se pueden borrar con confirmación."
 }

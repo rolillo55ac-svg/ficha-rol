@@ -196,7 +196,7 @@ function handleChange(e){
     renderTab();
     return;
   }
-  if(e.type === "change" && bind && bind.startsWith("skillHybrid.")){
+  if(e.type === "change" && bind && (bind.startsWith("skillHybrid.") || /^customSkills.[^.]+.attr$/.test(bind))){
     saveState(false);
     renderTab();
     return;
@@ -215,6 +215,40 @@ function handleChange(e){
   }
 }
 
+
+// Formulario para crear una habilidad personalizada. Devuelve {nombre, attr} o null si se cancela.
+function pedirHabilidad(){
+  return new Promise(function(resolve){
+    var ov = document.createElement("div");
+    ov.className = "modal-overlay";
+    ov.style.zIndex = "10002";
+    ov.innerHTML = '<div class="modal confirm-quitar" role="dialog" aria-modal="true">'+
+      '<h2><span>Nueva habilidad</span></h2>'+
+      '<input type="text" class="k-input" maxlength="40" style="min-height:44px;width:100%;margin-bottom:10px;" aria-label="Nombre de la habilidad" placeholder="Nombre">'+
+      '<select class="k-input" style="min-height:44px;width:100%;margin-bottom:12px;" aria-label="Atributo base">'+
+        ATTRS.map(function(o){return '<option value="'+o+'">'+ATTR_LABELS[o]+'</option>';}).join('')+
+      '</select>'+
+      '<div class="confirm-quitar-btns">'+
+        '<button type="button" class="btn-solid-gold confirm-quitar-btn" data-r="0">Cancelar</button>'+
+        '<button type="button" class="btn-compact confirm-quitar-btn" data-r="1">Crear</button>'+
+      '</div></div>';
+    var inp = ov.querySelector("input"), sel = ov.querySelector("select");
+    function fin(v){ if(ov.parentNode) ov.parentNode.removeChild(ov); resolve(v); }
+    function ok(){
+      var n = (inp.value || "").trim();
+      if(!n){ inp.focus(); return; }
+      fin({ nombre: n, attr: sel.value });
+    }
+    ov.addEventListener("click", function(e){
+      if(e.target === ov){ fin(null); return; }
+      var b = e.target.closest ? e.target.closest("[data-r]") : null;
+      if(b){ if(b.getAttribute("data-r") === "1") ok(); else fin(null); }
+    });
+    inp.addEventListener("keydown", function(e){ if(e.key === "Enter"){ e.preventDefault(); ok(); } });
+    document.body.appendChild(ov);
+    inp.focus();
+  });
+}
 
 // Ventana del máster para escribir un máximo de vida o maná. Devuelve el número, o null si se cancela.
 function pedirMaximoVital(o){
@@ -1150,16 +1184,34 @@ function handleClick(e){
   }
   if(action==="add-custom-skill"){
     if(!canEditChar(c)) return;
-    var nm = prompt("Nombre de la habilidad:");
-    if(!nm) return;
-    var attrChoice = prompt("Atributo base (fisico / destreza / inteligencia / percepcion / carisma):","destreza");
-    if(ATTRS.indexOf(attrChoice)===-1) attrChoice="destreza";
-    if(!c.customSkills) c.customSkills=[];
-    var newCs = {id:uid(),name:nm,attr:attrChoice,bonus:1};
-    c.customSkills.push(newCs);
-    c._lastLocalEdit = Date.now(); markCharDirty(c.id);
+    var cId = c.id;
+    pedirHabilidad().then(function(r){
+      if(!r) return;
+      // La ficha pudo sustituirse en memoria (lectura de la nube) mientras estaba abierto el formulario
+      c = (state.characters||[]).find(function(x){ return x.id === cId; }) || c;
+      if(!canEditChar(c)) return;
+      if(!c.customSkills) c.customSkills=[];
+      var newCs = {id:uid(),name:r.nombre,attr:r.attr,bonus:1};
+      c.customSkills.push(newCs);
+      c._lastLocalEdit = Date.now();
+      var p = { customSkills: c.customSkills };
+      markCharDirty(c.id, p);
+      saveState(); renderTab();
+      enfocarNuevo(newCs.id, "Habilidad creada");
+      if(typeof pushCharacterPatch === 'function') pushCharacterPatch(c.id, p);
+    });
+    return;
+  }
+  if(action==="del-custom-skill"){
+    if(!canEditChar(c)) return;
+    var dsId = btn.getAttribute("data-id");
+    c.customSkills = (c.customSkills||[]).filter(function(x){return x.id!==dsId;});
+    if(c.skillProgress) delete c.skillProgress[dsId];
+    c._lastLocalEdit = Date.now();
+    var dsPatch = { customSkills: c.customSkills, skillProgress: c.skillProgress || {} };
+    markCharDirty(c.id, dsPatch);
     saveState(); renderTab();
-    enfocarNuevo(newCs.id, "Habilidad creada");
+    if(typeof pushCharacterPatch === 'function') pushCharacterPatch(c.id, dsPatch);
     return;
   }
   if(action==="add-custom-buff"){
