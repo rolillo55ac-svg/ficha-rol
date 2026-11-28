@@ -1,5 +1,5 @@
-var APP_VERSION = "1.4.141.0";
-var APP_BUILD = "2026.11.28.1";
+var APP_VERSION = "1.4.142.0";
+var APP_BUILD = "2026.11.28.2";
 
 var state = null;
 var supabaseClient = null;

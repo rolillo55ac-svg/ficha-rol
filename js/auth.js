@@ -233,6 +233,10 @@ async function cuentaExisteEn(cli, em){
 // La cuenta no está en la partida elegida: se avisa y se ofrece ir a la otra. No cambia sola ni entra sola.
 async function avisarCuentaOtraPartida(em){
   var html = "Esta cuenta no existe en <b>" + esc(PARTIDA_ACTUAL.nombre) + "</b>.";
+  var conArroba = em.indexOf("@") !== -1 && nombreDeCuenta(em) === em;
+  if(conArroba){
+    html = "En <b>" + esc(PARTIDA_ACTUAL.nombre) + "</b> se entra con el nombre de usuario, sin @. Prueba con «<b>" + esc(em.split("@")[0]) + "</b>».";
+  }
   var otras = PARTIDAS.filter(function(p){ return p.id !== PARTIDA_ACTUAL.id; });
   for(var i = 0; i < otras.length; i++){
     var p = otras[i];

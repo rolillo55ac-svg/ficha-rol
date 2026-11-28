@@ -1,6 +1,6 @@
 {
-  "version": "1.4.141.0",
-  "build": "2026.11.28.1",
+  "version": "1.4.142.0",
+  "build": "2026.11.28.2",
   "updatedAt": "2026-11-28T12:00:00Z",
-  "changelog": "Las habilidades personalizadas se crean con un formulario (nombre y atributo), se les puede cambiar el atributo y se pueden borrar con confirmación."
+  "changelog": "Si se escribe un correo con @ en una partida donde se entra con nombre de usuario, ahora avisa y dice con qué usuario probar. Arreglado el aviso de cuenta en otra partida."
 }
